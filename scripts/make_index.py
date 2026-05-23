@@ -19,7 +19,7 @@ data_interim = project_root / 'data/interim'
 data_processed = project_root / 'data/processed'
 
 # ---------- Carregando dados brutos
-pwt_raw = pl.read_csv(data_raw / 'pwt11.csv')
+pwt_raw = pl.read_excel(data_raw / 'pwt110.xlsx', sheet_name="Data")
 
 # ---------- Tratando os dados
 pwt_raw = pwt_raw.drop_nulls(subset=["pl_gdpo", "pop", "rgdpe", "xr"])
@@ -41,12 +41,13 @@ pwt_raw = pwt_raw.with_columns(
 )
 
 pwt_raw = pwt_raw.with_columns(
-    ((pl.col("ln_gdppc")) - (pl.col("ln_gdppc").shift(1).over("iso3"))).alias("gdppc_growth")
+    ((pl.col("ln_gdppc")) - (pl.col("ln_gdppc").shift(1).over("countrycode"))).alias("gdppc_growth")
 )
 
-pwt = pwt_raw.select(["iso3", "Country", "year", "ln_rer", "ln_gdppc", "gdppc_growth"])
+pwt = pwt_raw.select(["countrycode", "country", "year", "ln_rer", "ln_gdppc",
+                      "gdppc_growth", "csh_i", "csh_g", "csh_x", "csh_m"])
 
-pwt = pwt.rename({'iso3': 'country_code'})
+pwt = pwt.rename({'countrycode': 'country_code'})
 
 pwt.head()
 
@@ -79,5 +80,5 @@ pwt = pwt.with_columns(
 pwt.write_csv(data_interim / 'underval_index.csv')
 
 # ---------- Salvando dados para modelagem
-pwt_model = pwt.select(["country_code", "year", "ln_underval"])
+pwt_model = pwt.select(["country_code", "year", "ln_underval", "csh_i", "csh_g", "csh_x", "csh_m"])
 pwt_model.write_csv(data_processed / 'underval_index_model.csv')
