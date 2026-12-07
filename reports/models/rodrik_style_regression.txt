@@ -3,8 +3,8 @@
 Dep. Variable:           gdppc_growth   R-squared:                        0.0384
 Estimator:                   PanelOLS   R-squared (Between):             -150.09
 No. Observations:               10831   R-squared (Within):              -0.1246
-Date:                Thu, Apr 30 2026   R-squared (Overall):             -12.955
-Time:                        08:32:55   Log-likelihood                 1.149e+04
+Date:                Mon, Dec 07 2026   R-squared (Overall):             -12.955
+Time:                        06:29:00   Log-likelihood                 1.149e+04
 Cov. Estimator:             Clustered                                           
                                         F-statistic:                      210.92
 Entities:                         185   P-value                           0.0000

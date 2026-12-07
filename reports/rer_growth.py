@@ -32,7 +32,7 @@ plt.figure(figsize=(10, 6))
 pwt = pwt.drop_nulls(subset=["ln_underval"])
 
 plt.hist(pwt["ln_underval"], bins=30, density=True, alpha=0.6, color='maroon')
-plt.xlabel("Índice de desvalorização cambial (log)")
+plt.xlabel("Undervaluation Index (log)")
 plt.ylabel("Densidade")
 
 plt.grid(True, linestyle='--', alpha=0.5)
@@ -43,29 +43,29 @@ plt.show()
 countries = ["BRA", "CHN", "IND", "MEX"]
 line_color = ['maroon']
 
-fig, axs = plt.subplots(2, 2, figsize=(12, 8), sharex=True)
+fig, axs = plt.subplots(2, 2, figsize=(12, 8), sharex=False)
 
-df = pwt.filter(pl.col("iso3") == countries[0])
+df = pwt.filter(pl.col("country_code") == countries[0])
 axs[0, 0].plot(df["year"], df["ln_underval"],
-               label=countries[0], color = line_color[0], linewidth=2)
+               label=df["country"][0], color = line_color[0], linewidth=2)
 
-df = pwt.filter(pl.col("iso3") == countries[1])
+df = pwt.filter(pl.col("country_code") == countries[1])
 axs[0, 1].plot(df["year"], df["ln_underval"],
-               label=countries[1], color = line_color[0], linewidth=2)
+               label=df["country"][0], color = line_color[0], linewidth=2)
 
-df = pwt.filter(pl.col("iso3") == countries[2])
+df = pwt.filter(pl.col("country_code") == countries[2])
 axs[1, 0].plot(df["year"], df["ln_underval"],
-               label=countries[2], color = line_color[0], linewidth=2)
+               label=df["country"][0], color = line_color[0], linewidth=2)
 
-df = pwt.filter(pl.col("iso3") == countries[3])
+df = pwt.filter(pl.col("country_code") == countries[3])
 axs[1, 1].plot(df["year"], df["ln_underval"],
-               label=countries[3], color = line_color[0], linewidth=2)
+               label=df["country"][0], color = line_color[0], linewidth=2)
 
 for ax in axs.flat:
     ax.set_title(f"{ax.get_lines()[0].get_label()}")
     ax.axhline(0, linestyle='--', color='gray')
 
-fig.supylabel("Índice de desvalorização cambial (log)")
+fig.supylabel("Undervaluation Index (log)")
 
 plt.tight_layout()
 plt.show()
@@ -95,10 +95,10 @@ fig_disp.savefig(figures / 'underval_scatter.png', dpi=300)
 # REGRESSÃO ESTILO RODRIK (2008)
 ##########################################
 pwt = pwt.with_columns(
-    (pl.col('ln_gdppc').shift(1).over('iso3')).alias('ln_gdppc_lag')
+    (pl.col('ln_gdppc').shift(1).over('country_code')).alias('ln_gdppc_lag')
 )
 
-pwt_pandas = pwt.to_pandas().set_index(["iso3", "year"])
+pwt_pandas = pwt.to_pandas().set_index(["country_code", "year"])
 
 X = pwt_pandas[["ln_gdppc_lag", "ln_underval"]]
 y = pwt_pandas["gdppc_growth"]
